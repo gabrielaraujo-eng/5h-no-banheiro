@@ -1,7 +1,5 @@
 # 5h no Banheiro
 
-![Banner de 5h no Banheiro](./assets/5h-no-banheiro-banner.png)
-
 > jogo de sobrevivência escolar com furtividade, tensão e humor, criado por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
 
 <p align="center">
