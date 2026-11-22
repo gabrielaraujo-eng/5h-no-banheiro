@@ -388,6 +388,8 @@ upEggs();
 // ---------- entrada ----------
 addEventListener('pointermove', e => { if (mode === 'play') { usingMouse = true; mouseT = Math.max(-1, Math.min(1, (e.clientX/W - .5)*2.6)); } });
 cv.addEventListener('pointerdown', slap);
+$('#btnSlap').addEventListener('pointerdown', e => e.stopPropagation());
+$('#btnSlap').addEventListener('click', slap);
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'a' || k === 'arrowleft') kL = true;

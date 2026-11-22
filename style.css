@@ -36,6 +36,8 @@ body.playing #hud{display:block}
 #hint{position:absolute;top:16px;left:20px;font-size:.9rem;color:#9bb;line-height:1.5;transition:opacity 1.5s;text-shadow:0 0 6px #000}
 #hint.off{opacity:0}
 #sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(90%,720px);text-align:center;font-size:clamp(1rem,2.6vw,1.5rem);font-style:italic;color:#f2f2dd;text-shadow:0 2px 6px #000,0 0 14px #000;opacity:0;transition:opacity .4s}
+.touch-slap{position:absolute;right:20px;bottom:18px;z-index:12;min-width:0;padding:10px 16px;font-size:.9rem;pointer-events:auto;display:none}
+body.playing .touch-slap{display:block}
 #dots{position:absolute;left:20px;bottom:18px;display:flex;gap:8px}
 #dots i{width:10px;height:10px;border-radius:50%;background:#2a3a33;border:1px solid #6a8a7a}
 #dots i.on{background:#b9ff7a}
@@ -84,6 +86,9 @@ body.shake #menu{animation:shake .08s 8}
   #menu{padding-bottom:30vh}
   #peek{height:24vh}
   #storyText{min-height:0}
+}
+@media (hover:none), (pointer:coarse){
+  .touch-slap{display:block}
 }
 @media (max-width:620px){
   .screen{padding-left:16px;padding-right:16px}
