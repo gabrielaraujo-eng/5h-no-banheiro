@@ -27,7 +27,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 
 let mode = 'menu', hour = 0, elapsed = 0, T = 0, look = 0, mouseT = 0, usingMouse = false;
 let kL = false, kR = false, kC = false, cd = 0, swing = 0, swingDir = 0, hitTxt = 0;
-let flk = 0, danger = 0, pulse = 0, hbT = 1, scareT = 0, scareI = 0, last = 0, raf = 0, subTimer;
+let flk = 0, danger = 0, pulse = 0, hbT = 1, scareT = 0, scareI = 0, last = 0, raf = 0, subTimer, saveT = 0;
 let spots = [], gazeX = 0, pendingH = 0, castIv = 0, menuRaf = 0, mmx = -1, ks = '', signN = 0, nickN = 0;
 
 // ---------- áudio ----------
@@ -73,6 +73,18 @@ const setVol = v => { if (master) master.gain.setTargetAtTime(v, AC.currentTime,
 // ---------- legendas ----------
 function announce(t) { const el = $('#srStatus'); if (el) el.textContent = t; }
 function setClock(value) { const el = $('#clock'); el.textContent = value; announce('Horário da partida: '+value); }
+const SAVE_VERSION = 1;
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+function normalizeSave(value) {
+  if (Number.isInteger(value) && value >= 1 && value <= 4) return { version: SAVE_VERSION, hour: value, elapsed: value*HOUR, look: 0, mouseT: 0, usingMouse: false, danger: 0, cd: 0, swing: 0, hitTxt: 0, spots: null };
+  if (!value || value.version !== SAVE_VERSION || !Number.isInteger(value.hour) || value.hour < 0 || value.hour > 4 || !finite(value.elapsed) || value.elapsed < value.hour*HOUR || value.elapsed >= 5*HOUR) return null;
+  if (![value.look, value.mouseT, value.danger, value.cd, value.swing, value.hitTxt].every(finite)) return null;
+  if (value.look < -1 || value.look > 1 || value.mouseT < -1 || value.mouseT > 1 || value.danger < 0 || value.danger > 1 || value.cd < -1 || value.swing < 0 || value.hitTxt < 0) return null;
+  if (!Array.isArray(value.spots) || value.spots.length !== 3 || value.spots.some(s => !s || !Number.isInteger(s.stage) || s.stage < 0 || s.stage > 3 || !['t','timer','rec','rise','watch','dur','beep'].every(k => finite(s[k])))) return null;
+  return { version: SAVE_VERSION, hour: value.hour, elapsed: value.elapsed, look: value.look, mouseT: value.mouseT, usingMouse: Boolean(value.usingMouse), danger: value.danger, cd: value.cd, swing: value.swing, hitTxt: value.hitTxt, spots: value.spots.map(s => ({ stage:s.stage, t:s.t, timer:s.timer, rec:s.rec, rise:s.rise, watch:s.watch, dur:s.dur, beep:s.beep })) };
+}
+function readSave() { try { const raw = JSON.parse(localStorage.getItem(KEY)); return normalizeSave(raw); } catch (e) { return null; } }
+function saveGame() { if (mode !== 'play') return; try { localStorage.setItem(KEY, JSON.stringify(normalizeSave({ version:SAVE_VERSION, hour, elapsed, look, mouseT, usingMouse, danger, cd, swing, hitTxt, spots }))); } catch (e) {} }
 function say(t, ms=2400) {
   const s = $('#sub'); s.textContent = t; announce(t); s.style.opacity = 1;
   clearTimeout(subTimer); subTimer = setTimeout(() => s.style.opacity = 0, ms);
@@ -207,11 +219,12 @@ function update(dt) {
   look += (tgt - look) * Math.min(1, dt*6);
   cd -= dt; swing = Math.max(0, swing - dt); hitTxt = Math.max(0, hitTxt - dt);
   elapsed += dt;
+  saveT -= dt;
   const h = Math.floor(elapsed / HOUR);
   if (h !== hour) {
     hour = h; setClock(CLK[hour]);
     if (hour >= 5) return win();
-    try { localStorage.setItem(KEY, hour); } catch (e) {}
+    saveGame();
     tone(440, 1.2, 'sine', .12); tone(330, 1.6, 'sine', .1); say(LINES.hour[hour], 3200);
   }
   let dmax = 0;
@@ -242,6 +255,7 @@ function update(dt) {
   pulse = Math.max(0, pulse - dt*3);
   if (Math.random() < dt*.35) flk = .55; flk *= .88;
   const n = nearest(); document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === n));
+  if (saveT <= 0) { saveGame(); saveT = 1; }
   const direction = n === 0 ? 'esquerda' : n === 2 ? 'direita' : 'centro';
   $('#dots').setAttribute('aria-label', 'Direção observada: '+direction);
 }
@@ -276,8 +290,8 @@ function loop(now) {
 const screens = document.querySelectorAll('.screen'), fade = $('#fade');
 const show = id => { screens.forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu') startMenu(); const screen = id && $('#'+id); if (screen) { const target = screen.querySelector('h1,h2,button,a'); if (target) setTimeout(() => target.focus(), 0); announce(id === 'menu' ? 'Menu principal' : 'Tela '+id); } };
 const go = (id, cb) => { fade.classList.add('on'); setTimeout(() => { show(id); if (cb) cb(); fade.classList.remove('on'); }, 800); };
-const getSave = () => { try { const value = Number(localStorage.getItem(KEY)); return Number.isInteger(value) && value >= 0 && value <= 4 ? value : 0; } catch (e) { return 0; } };
-const refresh = () => { $('#btnContinue').disabled = getSave() <= 0; };
+const getSave = () => readSave();
+const refresh = () => { $('#btnContinue').disabled = !getSave(); };
 
 function typeStory(text, done) {
   const el = $('#storyText'); el.textContent = ''; let i = 0;
@@ -287,12 +301,14 @@ function typeStory(text, done) {
     if (i >= text.length) { clearInterval(iv); setTimeout(done, 1500); }
   }, 36);
 }
-function startGame(h) {
-  initAudio(); pendingH = h;
+function startGame(save) {
+  const snapshot = typeof save === 'object' && save ? normalizeSave(save) : normalizeSave(Number(save) || 0);
+  const h = snapshot ? snapshot.hour : 0;
+  initAudio(); pendingH = snapshot || h;
   go('story', () => {
     typeStory(h > 0 ? 'Você voltou pra cabine do banheiro da escola. São '+CLK[h]+'. O guaraná não perdoa.'
       : 'Noite do Pijama da escola. Meia-noite. Você tomou três copos de guaraná no lanche e correu pro banheiro do 2º andar, aquele que a Dona Neide jura que é assombrado. Trancou a cabine. Lá fora: risadinhas. Léo, Dudu e Matheus viram você entrar, e todos estão com o celular na mão. Aguente até o sinal das 5 da manhã.',
-      () => h > 0 ? go(null, begin(h)) : go('cast', drawCast));
+      () => h > 0 ? go(null, begin(snapshot || h)) : go('cast', drawCast));
   });
 }
 function portrait(c, f, t) {
@@ -309,10 +325,12 @@ function drawCast() {
   clearInterval(castIv);
   castIv = setInterval(() => { const t = performance.now()/1000; box.querySelectorAll('canvas').forEach((k, i) => { gazeX = Math.sin(t+i)*.6; portrait(k.getContext('2d'), F[i], t); }); gazeX = 0; }, 60);
 }
-function begin(h) {
+function begin(save) {
   return () => {
-    mode = 'play'; hour = h; elapsed = h*HOUR; look = 0; danger = 0; cd = 0; swing = 0; hitTxt = 0; usingMouse = false;
-    spots = [0,1,2].map(() => ({ stage: 0, t: 0, timer: rnd(3,6) + 2, rec: 0, rise: 0, watch: 0, dur: 4, beep: 0 }));
+    const snapshot = typeof save === 'object' && save ? normalizeSave(save) : normalizeSave(Number(save) || 0) || normalizeSave(0);
+    mode = 'play'; hour = snapshot.hour; elapsed = snapshot.elapsed; look = snapshot.look; mouseT = snapshot.mouseT; danger = snapshot.danger; cd = snapshot.cd; swing = snapshot.swing; hitTxt = snapshot.hitTxt; usingMouse = snapshot.usingMouse;
+    spots = snapshot.spots ? snapshot.spots.map(s => ({ ...s })) : [0,1,2].map(() => ({ stage: 0, t: 0, timer: rnd(3,6) + 2, rec: 0, rise: 0, watch: 0, dur: 4, beep: 0 }));
+    saveT = 0;
     document.body.classList.add('playing'); setClock(CLK[hour]);
     const hint = $('#hint'); hint.classList.remove('off'); setTimeout(() => hint.classList.add('off'), 7000);
     setVol(.9); say(h ? 'Continua...' : pick(LINES.start), 3000);
@@ -404,7 +422,7 @@ addEventListener('keyup', e => {
   if (k === 's' || k === 'arrowdown') kC = false;
 });
 $('#btnNew').onclick = () => { try { localStorage.setItem(KEY, 0); } catch (e) {} startGame(0); };
-$('#btnContinue').onclick = () => startGame(getSave());
+$('#btnContinue').onclick = () => { const save = getSave(); if (save) startGame(save); };
 $('#btnControls').onclick = () => show('controls');
 $('#btnCredits').onclick = () => show('credits');
 $('#btnCastGo').onclick = () => { clearInterval(castIv); go(null, begin(pendingH)); };
