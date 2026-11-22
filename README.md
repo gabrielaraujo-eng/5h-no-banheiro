@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/5h-no-banheiro)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **boi2.0** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **boi2.1** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -27,6 +27,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - título, descrição, autoria e URL canônica para o novo repositório;
 - metadados de tema e compartilhamento para navegadores e redes sociais;
 - documentação de controles, compatibilidade e arquitetura;
+- estados essenciais expostos em texto, anúncios para leitores de tela e foco de teclado entre telas;
 - workflow preparado para publicação no GitHub Pages;
 - banner e favicon próprios do jogo;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
@@ -93,6 +94,8 @@ Criado por **Gabriel Lúcio de Araújo**. Com colaboração de **Jaco**. A vers�
 
 As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./versoes-antigas/), cada uma em sua própria pasta. A versão atual permanece na raiz e continua sendo a referência publicada.
 
+- `boi2.1` (atual)
+- `boi2.0` (snapshot anterior à revisão de acessibilidade)
 - `boi1.0`
 - `boi1.1`
 - `jaco`
