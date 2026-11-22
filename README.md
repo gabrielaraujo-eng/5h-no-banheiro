@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/5h-no-banheiro)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **boi2.2** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **boi2.3** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -29,6 +29,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - documentação de controles, compatibilidade e arquitetura;
 - estados essenciais expostos em texto, anúncios para leitores de tela e foco de teclado entre telas;
 - rolagem segura e layout responsivo para menus, ficha, história e resultado em telas pequenas;
+- botão touch explícito e acessível para a ação de tapa durante a partida;
 - workflow preparado para publicação no GitHub Pages;
 - banner e favicon próprios do jogo;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
@@ -41,7 +42,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 | --- | --- | --- |
 | Olhar para os lados | mover o mouse ou `A`/`D` | arrastar na tela |
 | Voltar para a porta | `S` ou seta para baixo | gesto equivalente |
-| Dar o tapa | clique ou `Espaço` | tocar no botão |
+| Dar o tapa | clique ou `Espaço` | botão **Dar o tapa** |
 | Regras | botão **Regras da Escola** | botão na interface |
 
 O objetivo é sobreviver do **12 AM ao 5 AM** sem deixar o colega gravar você. O jogo pode ser jogado diretamente no navegador, sem instalação.
@@ -95,7 +96,8 @@ Criado por **Gabriel Lúcio de Araújo**. Com colaboração de **Jaco**. A vers�
 
 As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./versoes-antigas/), cada uma em sua própria pasta. A versão atual permanece na raiz e continua sendo a referência publicada.
 
-- `boi2.2` (atual)
+- `boi2.3` (atual)
+- `boi2.2` (snapshot anterior à correção do controle touch)
 - `boi2.1` (snapshot anterior à correção de telas pequenas)
 - `boi2.0` (snapshot anterior à revisão de acessibilidade)
 - `boi1.0`
