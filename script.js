@@ -71,8 +71,10 @@ const thump = () => { tone(62, .22, 'sine', .35); setTimeout(() => tone(55, .2, 
 const setVol = v => { if (master) master.gain.setTargetAtTime(v, AC.currentTime, .3); };
 
 // ---------- legendas ----------
+function announce(t) { const el = $('#srStatus'); if (el) el.textContent = t; }
+function setClock(value) { const el = $('#clock'); el.textContent = value; announce('Horário da partida: '+value); }
 function say(t, ms=2400) {
-  const s = $('#sub'); s.textContent = t; s.style.opacity = 1;
+  const s = $('#sub'); s.textContent = t; announce(t); s.style.opacity = 1;
   clearTimeout(subTimer); subTimer = setTimeout(() => s.style.opacity = 0, ms);
 }
 
@@ -207,7 +209,7 @@ function update(dt) {
   elapsed += dt;
   const h = Math.floor(elapsed / HOUR);
   if (h !== hour) {
-    hour = h; $('#clock').textContent = CLK[hour];
+    hour = h; setClock(CLK[hour]);
     if (hour >= 5) return win();
     try { localStorage.setItem(KEY, hour); } catch (e) {}
     tone(440, 1.2, 'sine', .12); tone(330, 1.6, 'sine', .1); say(LINES.hour[hour], 3200);
@@ -240,6 +242,8 @@ function update(dt) {
   pulse = Math.max(0, pulse - dt*3);
   if (Math.random() < dt*.35) flk = .55; flk *= .88;
   const n = nearest(); document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === n));
+  const direction = n === 0 ? 'esquerda' : n === 2 ? 'direita' : 'centro';
+  $('#dots').setAttribute('aria-label', 'Direção observada: '+direction);
 }
 function slap() {
   if (mode !== 'play' || cd > 0) return;
@@ -248,7 +252,7 @@ function slap() {
   if (lookingAt(p) && s.stage === 2) {
     s.stage = 3; s.rec = 0; hitTxt = .5; burst(.12, .6, 0, 1800, 'highpass'); tone(160, .15, 'square', .2, 0, 60);
     tone(300, .3, 'sawtooth', .08, (p-1)*.8, 120); say(pick(LINES.hit), 1800);
-  } else { burst(.2, .15, 0, 900, 'highpass'); if (Math.random() < .6) say(pick(LINES.miss), 1600); }
+  } else { burst(.2, .15, 0, 900, 'highpass'); if (Math.random() < .6) say(pick(LINES.miss), 1600); else announce('Tapa sem acertar um colega.'); }
 }
 function render(t) {
   ctx.clearRect(0, 0, W, H);
@@ -270,9 +274,9 @@ function loop(now) {
 
 // ---------- fluxo ----------
 const screens = document.querySelectorAll('.screen'), fade = $('#fade');
-const show = id => { screens.forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu') startMenu(); };
+const show = id => { screens.forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu') startMenu(); const screen = id && $('#'+id); if (screen) { const target = screen.querySelector('h1,h2,button,a'); if (target) setTimeout(() => target.focus(), 0); announce(id === 'menu' ? 'Menu principal' : 'Tela '+id); } };
 const go = (id, cb) => { fade.classList.add('on'); setTimeout(() => { show(id); if (cb) cb(); fade.classList.remove('on'); }, 800); };
-const getSave = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+const getSave = () => { try { const value = Number(localStorage.getItem(KEY)); return Number.isInteger(value) && value >= 0 && value <= 4 ? value : 0; } catch (e) { return 0; } };
 const refresh = () => { $('#btnContinue').disabled = getSave() <= 0; };
 
 function typeStory(text, done) {
@@ -309,7 +313,7 @@ function begin(h) {
   return () => {
     mode = 'play'; hour = h; elapsed = h*HOUR; look = 0; danger = 0; cd = 0; swing = 0; hitTxt = 0; usingMouse = false;
     spots = [0,1,2].map(() => ({ stage: 0, t: 0, timer: rnd(3,6) + 2, rec: 0, rise: 0, watch: 0, dur: 4, beep: 0 }));
-    document.body.classList.add('playing'); $('#clock').textContent = CLK[hour];
+    document.body.classList.add('playing'); setClock(CLK[hour]);
     const hint = $('#hint'); hint.classList.remove('off'); setTimeout(() => hint.classList.add('off'), 7000);
     setVol(.9); say(h ? 'Continua...' : pick(LINES.start), 3000);
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);

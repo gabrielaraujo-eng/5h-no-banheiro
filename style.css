@@ -14,6 +14,8 @@ h2{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:2.4rem;
 .tag{color:#8ea596;font-style:italic}
 nav{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 button{font:inherit;font-size:1.05rem;padding:12px 36px;min-width:240px;background:rgba(5,10,8,.8);color:#d9e6dc;border:2px solid #7bd88f;cursor:pointer;transition:.15s;letter-spacing:.06em}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+button:focus-visible,a:focus-visible{outline:3px solid #ffe14a;outline-offset:4px}
 button:hover:not(:disabled){background:#7bd88f;color:#041008;box-shadow:0 0 18px rgba(123,216,143,.5)}
 button:disabled{opacity:.3;cursor:not-allowed;border-color:#555}
 ul{list-style:none;max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left;line-height:1.45}
@@ -37,6 +39,7 @@ body.playing #hud{display:block}
 #dots{position:absolute;left:20px;bottom:18px;display:flex;gap:8px}
 #dots i{width:10px;height:10px;border-radius:50%;background:#2a3a33;border:1px solid #6a8a7a}
 #dots i.on{background:#b9ff7a}
+#srStatus{position:absolute;left:-9999px}
 @keyframes blink{50%{opacity:.15}}
 @keyframes flick{0%,90%,100%{opacity:1}92%{opacity:.35}94%{opacity:.9}96%{opacity:.5}}
 @keyframes shake{25%{transform:translate(8px,-6px)}75%{transform:translate(-8px,6px)}}
