@@ -322,7 +322,10 @@ function typeStory(text, done) {
 function startGame(save) {
   const snapshot = typeof save === 'object' && save ? normalizeSave(save) : normalizeSave(Number(save) || 0);
   const h = snapshot ? snapshot.hour : 0;
-  initAudio(); pendingH = snapshot || h;
+  initAudio();
+  // O novo jogo começa sem snapshot persistido; só saves completos devem
+  // atravessar a etapa de apresentação como objeto.
+  pendingH = h > 0 && snapshot ? snapshot : 0;
   go('story', () => {
     typeStory(h > 0 ? 'Você voltou pra cabine do banheiro da escola. São '+CLK[h]+'. O guaraná não perdoa.'
       : 'Noite do Pijama da escola. Meia-noite. Você tomou três copos de guaraná no lanche e correu pro banheiro do 2º andar, aquele que a Dona Neide jura que é assombrado. Trancou a cabine. Lá fora: risadinhas. Léo, Dudu e Matheus viram você entrar, e todos estão com o celular na mão. Aguente até o sinal das 5 da manhã.',
