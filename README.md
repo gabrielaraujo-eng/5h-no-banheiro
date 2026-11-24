@@ -99,6 +99,7 @@ Criado por **Gabriel Lúcio de Araújo**. Com colaboração de **Jaco**. A vers�
 As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./versoes-antigas/), cada uma em sua própria pasta. A versão atual permanece na raiz e continua sendo a referência publicada.
 
 - `boi2.5` (atual)
+- `boi2.5-antes-correcao-inicio` (snapshot anterior à correção do início de nova partida)
 - `boi2.4` (snapshot anterior à validação de save adulterado)
 - `boi2.3` (snapshot anterior ao checkpoint completo)
 - `boi2.2` (snapshot anterior à correção do controle touch)
