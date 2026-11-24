@@ -355,7 +355,7 @@ function begin(save) {
     saveT = 0;
     document.body.classList.add('playing'); setClock(CLK[hour]);
     const hint = $('#hint'); hint.classList.remove('off'); setTimeout(() => hint.classList.add('off'), 7000);
-    setVol(.9); say(h ? 'Continua...' : pick(LINES.start), 3000);
+    setVol(.9); say(snapshot.hour > 0 ? 'Continua...' : pick(LINES.start), 3000);
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   };
 }
