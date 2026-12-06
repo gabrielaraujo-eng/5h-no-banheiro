@@ -6,6 +6,8 @@
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/5h-no-banheiro)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/5h-no-banheiro)
 ![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/5h-no-banheiro)
+![Link Checker](https://github.com/gabrielaraujo-eng/5h-no-banheiro/actions/workflows/link-checker.yml/badge.svg)
+![Deploy Status](https://github.com/gabrielaraujo-eng/5h-no-banheiro/actions/workflows/pages.yml/badge.svg)
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/5h-no-banheiro/">
