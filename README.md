@@ -1,6 +1,7 @@
 # 5h no Banheiro
 
 > jogo de sobrevivência escolar com furtividade, tensão e humor, criado por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+
 ![Top Language](https://img.shields.io/github/languages/top/gabrielaraujo-eng/5h-no-banheiro)
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/5h-no-banheiro)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/5h-no-banheiro)
